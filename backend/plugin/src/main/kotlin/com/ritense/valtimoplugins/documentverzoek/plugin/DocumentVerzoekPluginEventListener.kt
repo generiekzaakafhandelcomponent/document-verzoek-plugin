@@ -16,8 +16,6 @@
 
 package com.ritense.valtimoplugins.documentverzoek.plugin
 
-import com.fasterxml.jackson.module.kotlin.convertValue
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.documentenapi.client.DocumentInformatieObject
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
@@ -36,6 +34,9 @@ import org.springframework.context.event.EventListener
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.convertValue
+import tools.jackson.module.kotlin.kotlinModule
 import java.net.URI
 import java.time.LocalDateTime
 import java.util.UUID
@@ -221,6 +222,8 @@ class DocumentVerzoekPluginEventListener(
 
     companion object {
         val logger = KotlinLogging.logger {}
-        private val objectMapper = jacksonObjectMapper().findAndRegisterModules()
+
+        // Jackson 2 defaults keep the variables' shape (dates as timestamps)
+        private val objectMapper = JsonMapper.builderWithJackson2Defaults().addModule(kotlinModule()).build()
     }
 }
